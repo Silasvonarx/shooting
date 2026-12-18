@@ -1,0 +1,398 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Dein Shooting</title>
+  <style>
+    :root {
+      --bg: #121212;
+      --card: #1c1c1e;
+      --text: #f5f5f3;
+      --muted: #a1a19e;
+      --accent: #c86d51;
+      --accent-hover: #d87c60;
+      --border: #2c2c2e;
+    }
+
+    * { box-sizing: border-box; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+    body { margin: 0; background: var(--bg); color: var(--text); min-height: 100vh; display: flex; flex-direction: column; align-items: center; padding: 24px 16px 60px; }
+
+    .container { width: 100%; max-width: 680px; }
+
+    header { text-align: center; margin-bottom: 24px; }
+    h1 { margin: 0; font-size: 1.6rem; font-weight: 600; letter-spacing: -0.02em; }
+    .subtitle { margin: 6px 0 0; font-size: 0.9rem; color: var(--muted); }
+
+    /* Vorher / Nachher Slider */
+    .compare-wrapper {
+      position: relative;
+      width: 100%;
+      overflow: hidden;
+      border-radius: 14px;
+      border: 1px solid var(--border);
+      background: #000;
+      touch-action: pan-y;
+      user-select: none;
+    }
+    .compare-wrapper img {
+      display: block;
+      width: 100%;
+      height: auto;
+      pointer-events: none;
+    }
+    .img-before-wrap {
+      position: absolute;
+      inset: 0;
+      width: 50%;
+      overflow: hidden;
+    }
+    .img-before-wrap img {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: auto;
+      height: 100%;
+      max-width: none;
+    }
+    .slider-line {
+      position: absolute;
+      top: 0;
+      bottom: 0;
+      left: 50%;
+      width: 2px;
+      background: rgba(255,255,255,0.9);
+      pointer-events: none;
+      transform: translateX(-50%);
+    }
+    .slider-handle {
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      width: 38px;
+      height: 38px;
+      border-radius: 50%;
+      background: #fff;
+      color: #121212;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 700;
+      font-size: 1rem;
+      box-shadow: 0 2px 10px rgba(0,0,0,0.5);
+      pointer-events: none;
+    }
+    .slider-input {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      opacity: 0;
+      cursor: ew-resize;
+      margin: 0;
+    }
+    .label-tag {
+      position: absolute;
+      top: 12px;
+      padding: 4px 10px;
+      font-size: 0.72rem;
+      font-weight: 600;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      background: rgba(0,0,0,0.55);
+      color: #fff;
+      border-radius: 6px;
+      pointer-events: none;
+      backdrop-filter: blur(4px);
+    }
+    .label-before { left: 12px; }
+    .label-after { right: 12px; }
+
+    /* Brief & Info */
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 20px;
+      margin-top: 20px;
+    }
+    .letter {
+      line-height: 1.65;
+      font-size: 0.98rem;
+      white-space: pre-wrap;
+      margin: 0;
+    }
+    .camera-info {
+      margin-top: 14px;
+      padding-top: 12px;
+      border-top: 1px solid var(--border);
+      font-size: 0.82rem;
+      color: var(--muted);
+      text-align: center;
+      letter-spacing: 0.02em;
+    }
+
+    /* Download Button & Ablaufdatum */
+    .download-box { margin-top: 22px; text-align: center; }
+    .btn-download {
+      display: inline-block;
+      width: 100%;
+      padding: 14px 20px;
+      background: var(--accent);
+      color: #fff;
+      text-decoration: none;
+      font-weight: 600;
+      font-size: 1rem;
+      border-radius: 12px;
+      transition: background 0.2s;
+    }
+    .btn-download:hover { background: var(--accent-hover); }
+    .expiry-note { margin-top: 10px; font-size: 0.82rem; color: var(--muted); }
+    .expired-box {
+      background: var(--card);
+      border: 1px dashed var(--border);
+      border-radius: 12px;
+      padding: 16px;
+      font-size: 0.9rem;
+      color: var(--muted);
+      line-height: 1.5;
+    }
+
+    /* PIN Overlay */
+    .pin-overlay {
+      position: fixed;
+      inset: 0;
+      background: var(--bg);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      z-index: 50;
+    }
+    .pin-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 28px 24px;
+      width: 100%;
+      max-width: 340px;
+      text-align: center;
+    }
+    .pin-card input {
+      width: 100%;
+      padding: 12px;
+      margin: 14px 0;
+      font-size: 1.2rem;
+      text-align: center;
+      letter-spacing: 0.3em;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--bg);
+      color: var(--text);
+    }
+    .pin-card button {
+      width: 100%;
+      padding: 12px;
+      border: none;
+      border-radius: 10px;
+      background: var(--accent);
+      color: #fff;
+      font-size: 1rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .pin-error { color: #ff7a66; font-size: 0.85rem; margin-top: 8px; min-height: 1.2em; }
+
+    .status { text-align: center; color: var(--muted); margin-top: 60px; font-size: 0.95rem; }
+    footer { margin-top: 34px; text-align: center; font-size: 0.8rem; color: var(--muted); }
+  </style>
+</head>
+<body>
+
+  <div class="container" id="app">
+    <p class="status">Shooting wird geladen…</p>
+  </div>
+
+  <!-- Optionaler PIN-Schutz -->
+  <div class="pin-overlay" id="pinOverlay">
+    <div class="pin-card">
+      <h2 style="margin:0 0 6px; font-size:1.25rem;">Geschützte Galerie</h2>
+      <p style="margin:0; font-size:0.88rem; color:var(--muted);">Bitte gib den Code von deiner Karte ein.</p>
+      <input type="password" id="pinInput" inputmode="numeric" placeholder="••••" />
+      <button onclick="checkPin()">Entsperren</button>
+      <div class="pin-error" id="pinError"></div>
+    </div>
+  </div>
+
+  <script>
+    const API_URL = "https://script.google.com/macros/s/AKfycby8ibeGAsxp5uA9Z8E0T_uJSfvfiphRv8Bw8a669v3YnjczPmOxF4kYaRmJB76yvlbj/exec";
+
+    let currentData = null;
+
+    // Wandelt normale Google-Drive-Links automatisch in direkte Bild-URLs um
+    function toDirectImageUrl(url) {
+      if (!url) return "";
+      const match = url.match(/\/d\/([a-zA-Z0-9_-]+)/);
+      if (match && match[1]) {
+        return `https://drive.google.com/thumbnail?id=${match[1]}&sz=w1600`;
+      }
+      return url;
+    }
+
+    function formatDateDE(iso) {
+      const parts = iso.split("-");
+      if (parts.length !== 3) return iso;
+      return `${parts[2]}.${parts[1]}.${parts[0]}`;
+    }
+
+    function escapeHtml(str) {
+      return String(str || "").replace(/[&<>"']/g, m => ({
+        "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
+      }[m]));
+    }
+
+    function renderShooting(d) {
+      const app = document.getElementById("app");
+      document.title = d.titel || "Dein Shooting";
+
+      const beforeUrl = toDirectImageUrl(d.vorher_bild);
+      const afterUrl = toDirectImageUrl(d.nachher_bild);
+
+      // Ablaufdatum prüfen
+      let downloadHtml = "";
+      if (d.galerie_link) {
+        const today = new Date();
+        today.setHours(0, 0, 0, 0);
+        let isExpired = false;
+        let expiryDateObj = null;
+
+        if (d.ablaufdatum && /^\d{4}-\d{2}-\d{2}$/.test(d.ablaufdatum.trim())) {
+          expiryDateObj = new Date(d.ablaufdatum.trim() + "T23:59:59");
+          isExpired = today > expiryDateObj;
+        }
+
+        if (isExpired) {
+          downloadHtml = `
+            <div class="download-box">
+              <div class="expired-box">
+                Der Download-Zeitraum für dieses Shooting ist am <strong>${formatDateDE(d.ablaufdatum.trim())}</strong> abgelaufen.<br>
+                Dein Erinnerungsbild und die Geschichte dazu bleiben dir hier aber erhalten.
+              </div>
+            </div>`;
+        } else {
+          const note = d.ablaufdatum
+            ? `<div class="expiry-note">Download verfügbar bis ${formatDateDE(d.ablaufdatum.trim())} – bitte sichere deine Bilder rechtzeitig.</div>`
+            : "";
+          downloadHtml = `
+            <div class="download-box">
+              <a class="btn-download" href="${escapeHtml(d.galerie_link)}" target="_blank" rel="noopener">
+                Alle Bilder ansehen &amp; herunterladen
+              </a>
+              ${note}
+            </div>`;
+        }
+      }
+
+      app.innerHTML = `
+        <header>
+          <h1>${escapeHtml(d.titel)}</h1>
+          ${d.untertitel ? `<p class="subtitle">${escapeHtml(d.untertitel)}</p>` : ""}
+        </header>
+
+        <div class="compare-wrapper" id="compareBox">
+          <img src="${escapeHtml(afterUrl)}" alt="Bearbeitetes Foto" id="imgAfter" />
+          <div class="img-before-wrap" id="beforeWrap">
+            <img src="${escapeHtml(beforeUrl)}" alt="Original Foto" id="imgBefore" />
+          </div>
+          <span class="label-tag label-before">RAW / Vorher</span>
+          <span class="label-tag label-after">Fertig</span>
+          <div class="slider-line" id="sliderLine"></div>
+          <div class="slider-handle" id="sliderHandle">⇆</div>
+          <input type="range" min="0" max="100" value="50" class="slider-input" id="sliderInput" aria-label="Vorher-Nachher-Vergleich" />
+        </div>
+
+        ${(d.brief || d.kamera) ? `
+          <div class="card">
+            ${d.brief ? `<p class="letter">${escapeHtml(d.brief)}</p>` : ""}
+            ${d.kamera ? `<div class="camera-info">${escapeHtml(d.kamera)}</div>` : ""}
+          </div>
+        ` : ""}
+
+        ${downloadHtml}
+
+        <footer>
+          Aufgenommen mit Leidenschaft · Silas von Arx Fotografie
+        </footer>
+      `;
+
+      // Bildbreite des Vorher-Bildes exakt synchronisieren
+      const syncWidth = () => {
+        const afterImg = document.getElementById("imgAfter");
+        const beforeImg = document.getElementById("imgBefore");
+        if (afterImg && beforeImg) {
+          beforeImg.style.width = afterImg.getBoundingClientRect().width + "px";
+        }
+      };
+      document.getElementById("imgAfter").addEventListener("load", syncWidth);
+      window.addEventListener("resize", syncWidth);
+      syncWidth();
+
+      // Slider-Steuerung
+      const input = document.getElementById("sliderInput");
+      const wrap = document.getElementById("beforeWrap");
+      const line = document.getElementById("sliderLine");
+      const handle = document.getElementById("sliderHandle");
+
+      input.addEventListener("input", e => {
+        const val = e.target.value + "%";
+        wrap.style.width = val;
+        line.style.left = val;
+        handle.style.left = val;
+      });
+    }
+
+    function checkPin() {
+      const val = document.getElementById("pinInput").value.trim();
+      if (val === String(currentData.pin).trim()) {
+        document.getElementById("pinOverlay").style.display = "none";
+        renderShooting(currentData);
+      } else {
+        document.getElementById("pinError").textContent = "Falscher Code. Bitte erneut versuchen.";
+      }
+    }
+
+    async function init() {
+      const params = new URLSearchParams(window.location.search);
+      const id = params.get("id");
+      const app = document.getElementById("app");
+
+      if (!id) {
+        app.innerHTML = `<p class="status">Kein Shooting ausgewählt. Bitte halte dein Smartphone an den NFC-Rahmen.</p>`;
+        return;
+      }
+
+      try {
+        const res = await fetch(`${API_URL}?id=${encodeURIComponent(id)}`);
+        const data = await res.json();
+
+        if (data.error) {
+          app.innerHTML = `<p class="status">${escapeHtml(data.error)}</p>`;
+          return;
+        }
+
+        currentData = data;
+        if (data.pin && String(data.pin).trim() !== "") {
+          document.getElementById("pinOverlay").style.display = "flex";
+        } else {
+          renderShooting(data);
+        }
+      } catch (err) {
+        app.innerHTML = `<p class="status">Fehler beim Laden. Bitte prüfe deine Internetverbindung.</p>`;
+      }
+    }
+
+    init();
+  </script>
+</body>
+</html>
