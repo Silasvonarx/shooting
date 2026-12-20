@@ -6,47 +6,93 @@
   <title>Dein Shooting</title>
   <style>
     :root {
-      --bg: #121212;
-      --card: #1c1c1e;
-      --text: #f5f5f3;
-      --muted: #a1a19e;
+      --bg: #faf7f2;
+      --card: #ffffff;
+      --letter-bg: #fffdfb;
+      --text: #2d2926;
+      --muted: #7a7067;
       --accent: #c86d51;
-      --accent-hover: #d87c60;
-      --border: #2c2c2e;
+      --accent-hover: #b55e43;
+      --border: #e6dfd5;
     }
 
-    * { box-sizing: border-box; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
-    body { margin: 0; background: var(--bg); color: var(--text); min-height: 100vh; display: flex; flex-direction: column; align-items: center; padding: 24px 16px 60px; }
+    * {
+      box-sizing: border-box;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    }
 
-    .container { width: 100%; max-width: 680px; }
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding: 28px 16px 64px;
+    }
 
-    header { text-align: center; margin-bottom: 24px; }
-    h1 { margin: 0; font-size: 1.6rem; font-weight: 600; letter-spacing: -0.02em; }
-    .subtitle { margin: 6px 0 0; font-size: 0.9rem; color: var(--muted); }
+    .container {
+      width: 100%;
+      max-width: 680px;
+    }
+
+    /* Begrüßung & Kopfzeile */
+    header {
+      text-align: center;
+      margin-bottom: 24px;
+    }
+
+    .greeting {
+      margin: 0 0 8px;
+      font-size: 0.95rem;
+      font-weight: 600;
+      color: var(--accent);
+      letter-spacing: 0.02em;
+    }
+
+    h1 {
+      margin: 0;
+      font-size: 1.85rem;
+      font-weight: 600;
+      letter-spacing: -0.02em;
+      font-family: Georgia, "Times New Roman", serif;
+      color: var(--text);
+    }
+
+    .subtitle {
+      margin: 6px 0 0;
+      font-size: 0.9rem;
+      color: var(--muted);
+    }
 
     /* Vorher / Nachher Slider */
     .compare-wrapper {
       position: relative;
       width: 100%;
       overflow: hidden;
-      border-radius: 14px;
+      border-radius: 16px;
       border: 1px solid var(--border);
-      background: #000;
+      background: #e9e2d8;
+      box-shadow: 0 8px 24px rgba(45, 41, 38, 0.08);
       touch-action: pan-y;
       user-select: none;
     }
+
     .compare-wrapper img {
       display: block;
       width: 100%;
       height: auto;
       pointer-events: none;
     }
+
     .img-before-wrap {
       position: absolute;
       inset: 0;
       width: 50%;
       overflow: hidden;
     }
+
     .img-before-wrap img {
       position: absolute;
       top: 0;
@@ -55,34 +101,37 @@
       height: 100%;
       max-width: none;
     }
+
     .slider-line {
       position: absolute;
       top: 0;
       bottom: 0;
       left: 50%;
       width: 2px;
-      background: rgba(255,255,255,0.9);
+      background: rgba(255, 255, 255, 0.95);
       pointer-events: none;
       transform: translateX(-50%);
     }
+
     .slider-handle {
       position: absolute;
       top: 50%;
       left: 50%;
       transform: translate(-50%, -50%);
-      width: 38px;
-      height: 38px;
+      width: 40px;
+      height: 40px;
       border-radius: 50%;
-      background: #fff;
-      color: #121212;
+      background: #ffffff;
+      color: var(--accent);
       display: flex;
       align-items: center;
       justify-content: center;
       font-weight: 700;
-      font-size: 1rem;
-      box-shadow: 0 2px 10px rgba(0,0,0,0.5);
+      font-size: 1.05rem;
+      box-shadow: 0 3px 12px rgba(45, 41, 38, 0.25);
       pointer-events: none;
     }
+
     .slider-input {
       position: absolute;
       inset: 0;
@@ -92,6 +141,7 @@
       cursor: ew-resize;
       margin: 0;
     }
+
     .label-tag {
       position: absolute;
       top: 12px;
@@ -100,55 +150,67 @@
       font-weight: 600;
       letter-spacing: 0.04em;
       text-transform: uppercase;
-      background: rgba(0,0,0,0.55);
+      background: rgba(45, 41, 38, 0.65);
       color: #fff;
       border-radius: 6px;
       pointer-events: none;
       backdrop-filter: blur(4px);
     }
+
     .label-before { left: 12px; }
     .label-after { right: 12px; }
 
-    /* Brief & Info */
-    .card {
-      background: var(--card);
-      border: 1px solid var(--border);
-      border-radius: 14px;
-      padding: 20px;
-      margin-top: 20px;
-    }
-    .letter {
-      line-height: 1.65;
-      font-size: 0.98rem;
-      white-space: pre-wrap;
-      margin: 0;
-    }
-    .camera-info {
-      margin-top: 14px;
-      padding-top: 12px;
-      border-top: 1px solid var(--border);
-      font-size: 0.82rem;
-      color: var(--muted);
+    /* Kurze Bild-Notiz & Kamera-Infos */
+    .meta-box {
       text-align: center;
+      margin-top: 14px;
+      padding: 0 8px;
+    }
+
+    .bild-info {
+      margin: 0;
+      font-size: 0.94rem;
+      color: var(--text);
+      line-height: 1.5;
+    }
+
+    .camera-info {
+      margin: 6px 0 0;
+      font-size: 0.8rem;
+      color: var(--muted);
       letter-spacing: 0.02em;
     }
 
     /* Download Button & Ablaufdatum */
-    .download-box { margin-top: 22px; text-align: center; }
+    .download-box {
+      margin-top: 22px;
+      text-align: center;
+    }
+
     .btn-download {
       display: inline-block;
       width: 100%;
-      padding: 14px 20px;
+      padding: 15px 22px;
       background: var(--accent);
       color: #fff;
       text-decoration: none;
       font-weight: 600;
       font-size: 1rem;
       border-radius: 12px;
-      transition: background 0.2s;
+      box-shadow: 0 4px 14px rgba(200, 109, 81, 0.28);
+      transition: background 0.2s, transform 0.1s;
     }
-    .btn-download:hover { background: var(--accent-hover); }
-    .expiry-note { margin-top: 10px; font-size: 0.82rem; color: var(--muted); }
+
+    .btn-download:hover {
+      background: var(--accent-hover);
+    }
+
+    .expiry-note {
+      margin-top: 10px;
+      font-size: 0.82rem;
+      color: var(--muted);
+    }
+
     .expired-box {
       background: var(--card);
       border: 1px dashed var(--border);
@@ -157,6 +219,42 @@
       font-size: 0.9rem;
       color: var(--muted);
       line-height: 1.5;
+    }
+
+    /* Persönliche Briefkarte (unten) */
+    .letter-card {
+      background: var(--letter-bg);
+      border: 1px solid var(--border);
+      border-top: 3px solid var(--accent);
+      border-radius: 14px;
+      padding: 26px 24px;
+      margin-top: 28px;
+      box-shadow: 0 4px 18px rgba(45, 41, 38, 0.05);
+    }
+
+    .letter-heading {
+      margin: 0 0 12px;
+      font-size: 0.78rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--accent);
+    }
+
+    .letter-body {
+      line-height: 1.75;
+      font-size: 0.98rem;
+      white-space: pre-wrap;
+      margin: 0;
+      color: var(--text);
+    }
+
+    .letter-sign {
+      margin: 18px 0 0;
+      font-family: Georgia, "Times New Roman", serif;
+      font-style: italic;
+      font-size: 1.05rem;
+      color: var(--text);
     }
 
     /* PIN Overlay */
@@ -170,30 +268,40 @@
       padding: 20px;
       z-index: 50;
     }
+
     .pin-card {
       background: var(--card);
       border: 1px solid var(--border);
       border-radius: 16px;
-      padding: 28px 24px;
+      padding: 30px 24px;
       width: 100%;
       max-width: 340px;
       text-align: center;
+      box-shadow: 0 10px 30px rgba(45, 41, 38, 0.08);
     }
+
+    .pin-card h2 {
+      margin: 0 0 6px;
+      font-size: 1.35rem;
+      font-family: Georgia, "Times New Roman", serif;
+    }
+
     .pin-card input {
       width: 100%;
       padding: 12px;
-      margin: 14px 0;
-      font-size: 1.2rem;
+      margin: 16px 0 14px;
+      font-size: 1.25rem;
       text-align: center;
-      letter-spacing: 0.3em;
+      letter-spacing: 0.35em;
       border-radius: 10px;
       border: 1px solid var(--border);
       background: var(--bg);
       color: var(--text);
     }
+
     .pin-card button {
       width: 100%;
-      padding: 12px;
+      padding: 13px;
       border: none;
       border-radius: 10px;
       background: var(--accent);
@@ -202,10 +310,31 @@
       font-weight: 600;
       cursor: pointer;
     }
-    .pin-error { color: #ff7a66; font-size: 0.85rem; margin-top: 8px; min-height: 1.2em; }
 
-    .status { text-align: center; color: var(--muted); margin-top: 60px; font-size: 0.95rem; }
-    footer { margin-top: 34px; text-align: center; font-size: 0.8rem; color: var(--muted); }
+    .pin-card button:hover {
+      background: var(--accent-hover);
+    }
+
+    .pin-error {
+      color: #b83d2a;
+      font-size: 0.85rem;
+      margin-top: 10px;
+      min-height: 1.2em;
+    }
+
+    .status {
+      text-align: center;
+      color: var(--muted);
+      margin-top: 60px;
+      font-size: 0.95rem;
+    }
+
+    footer {
+      margin-top: 34px;
+      text-align: center;
+      font-size: 0.8rem;
+      color: var(--muted);
+    }
   </style>
 </head>
 <body>
@@ -217,7 +346,7 @@
   <!-- Optionaler PIN-Schutz -->
   <div class="pin-overlay" id="pinOverlay">
     <div class="pin-card">
-      <h2 style="margin:0 0 6px; font-size:1.25rem;">Geschützte Galerie</h2>
+      <h2>Geschützte Galerie</h2>
       <p style="margin:0; font-size:0.88rem; color:var(--muted);">Bitte gib den Code von deiner Karte ein.</p>
       <input type="password" id="pinInput" inputmode="numeric" placeholder="••••" />
       <button onclick="checkPin()">Entsperren</button>
@@ -230,7 +359,6 @@
 
     let currentData = null;
 
-    // Wandelt normale Google-Drive-Links automatisch in direkte Bild-URLs um
     function toDirectImageUrl(url) {
       if (!url) return "";
       const match = url.match(/\/d\/([a-zA-Z0-9_-]+)/);
@@ -265,10 +393,9 @@
         const today = new Date();
         today.setHours(0, 0, 0, 0);
         let isExpired = false;
-        let expiryDateObj = null;
 
         if (d.ablaufdatum && /^\d{4}-\d{2}-\d{2}$/.test(d.ablaufdatum.trim())) {
-          expiryDateObj = new Date(d.ablaufdatum.trim() + "T23:59:59");
+          const expiryDateObj = new Date(d.ablaufdatum.trim() + "T23:59:59");
           isExpired = today > expiryDateObj;
         }
 
@@ -296,6 +423,7 @@
 
       app.innerHTML = `
         <header>
+          ${d.begruessung ? `<p class="greeting">${escapeHtml(d.begruessung)}</p>` : ""}
           <h1>${escapeHtml(d.titel)}</h1>
           ${d.untertitel ? `<p class="subtitle">${escapeHtml(d.untertitel)}</p>` : ""}
         </header>
@@ -312,14 +440,22 @@
           <input type="range" min="0" max="100" value="50" class="slider-input" id="sliderInput" aria-label="Vorher-Nachher-Vergleich" />
         </div>
 
-        ${(d.brief || d.kamera) ? `
-          <div class="card">
-            ${d.brief ? `<p class="letter">${escapeHtml(d.brief)}</p>` : ""}
-            ${d.kamera ? `<div class="camera-info">${escapeHtml(d.kamera)}</div>` : ""}
+        ${(d.bild_info || d.kamera) ? `
+          <div class="meta-box">
+            ${d.bild_info ? `<p class="bild-info">${escapeHtml(d.bild_info)}</p>` : ""}
+            ${d.kamera ? `<p class="camera-info">${escapeHtml(d.kamera)}</p>` : ""}
           </div>
         ` : ""}
 
         ${downloadHtml}
+
+        ${(d.brief || d.grussformel) ? `
+          <section class="letter-card">
+            <p class="letter-heading">Ein paar Worte zu deinem Bild</p>
+            ${d.brief ? `<p class="letter-body">${escapeHtml(d.brief)}</p>` : ""}
+            ${d.grussformel ? `<p class="letter-sign">${escapeHtml(d.grussformel)}</p>` : ""}
+          </section>
+        ` : ""}
 
         <footer>
           Aufgenommen mit Leidenschaft · Silas von Arx Fotografie
