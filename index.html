@@ -355,7 +355,7 @@
   </div>
 
   <script>
-    const API_URL = "https://script.google.com/macros/s/AKfycbxCTzpQ_i7yLmXcSixPYs0O4DRTEqBduIGeI43ZdmzTtXcRY3AgOE_OaHrI4lmw2e1k/exec";
+    const API_URL = "https://script.google.com/macros/s/AKfycbzQrVrq8yexGEOjiehJUNO8vmvi-kSPn8nXxbeWLy6wE4jCokJWlENMj9chLjt2w2q0/exec";
 
     let currentData = null;
 
@@ -368,10 +368,26 @@
       return url;
     }
 
-    function formatDateDE(iso) {
-      const parts = iso.split("-");
-      if (parts.length !== 3) return iso;
-      return `${parts[2]}.${parts[1]}.${parts[0]}`;
+    function parseExpiryDate(raw) {
+      if (!raw) return null;
+      const str = String(raw).trim();
+      if (/^\d{4}-\d{2}-\d{2}$/.test(str)) {
+        return new Date(str + "T23:59:59");
+      }
+      const parsed = new Date(str);
+      if (!isNaN(parsed.getTime())) {
+        parsed.setHours(23, 59, 59, 999);
+        return parsed;
+      }
+      return null;
+    }
+
+    function formatDateDE(dateObj, fallback) {
+      if (!dateObj) return fallback;
+      const day = String(dateObj.getDate()).padStart(2, "0");
+      const month = String(dateObj.getMonth() + 1).padStart(2, "0");
+      const year = dateObj.getFullYear();
+      return `${day}.${month}.${year}`;
     }
 
     function escapeHtml(str) {
@@ -392,24 +408,21 @@
       if (d.galerie_link) {
         const today = new Date();
         today.setHours(0, 0, 0, 0);
-        let isExpired = false;
-
-        if (d.ablaufdatum && /^\d{4}-\d{2}-\d{2}$/.test(d.ablaufdatum.trim())) {
-          const expiryDateObj = new Date(d.ablaufdatum.trim() + "T23:59:59");
-          isExpired = today > expiryDateObj;
-        }
+        const expiryDateObj = parseExpiryDate(d.ablaufdatum);
+        const isExpired = expiryDateObj ? today > expiryDateObj : false;
+        const formattedDate = d.ablaufdatum ? formatDateDE(expiryDateObj, d.ablaufdatum) : "";
 
         if (isExpired) {
           downloadHtml = `
             <div class="download-box">
               <div class="expired-box">
-                Der Download-Zeitraum für dieses Shooting ist am <strong>${formatDateDE(d.ablaufdatum.trim())}</strong> abgelaufen.<br>
+                Der Download-Zeitraum für dieses Shooting ist am <strong>${escapeHtml(formattedDate)}</strong> abgelaufen.<br>
                 Dein Erinnerungsbild und die Geschichte dazu bleiben dir hier aber erhalten.
               </div>
             </div>`;
         } else {
-          const note = d.ablaufdatum
-            ? `<div class="expiry-note">Download verfügbar bis ${formatDateDE(d.ablaufdatum.trim())} – bitte sichere deine Bilder rechtzeitig.</div>`
+          const note = formattedDate
+            ? `<div class="expiry-note">Download verfügbar bis ${escapeHtml(formattedDate)} – bitte sichere deine Bilder rechtzeitig.</div>`
             : "";
           downloadHtml = `
             <div class="download-box">
